@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123f3b">
+<meta name="application-name" content="Food Green">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Food Green | مدیریت انبار</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#172b28;--muted:#71817c;--brand:#176b5b;--brand2:#dff1eb;--line:#e4ebe7;--red:#b94343;--amber:#9a6815}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif;font-size:14px}
+header{background:linear-gradient(135deg,#123f3b,#176b5b);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
+h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#d1e5de;font-size:12px}
+main{max-width:760px;margin:auto;padding:14px 13px 40px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:-2px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:22px;display:block;margin-top:6px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:14px 0 10px;position:sticky;top:0;background:var(--bg);z-index:3}
+.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:11px;padding:10px 13px;white-space:nowrap;font:inherit}
+.tab.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+h2{font-size:16px;margin:0 0 12px}.section{display:none}.section.active{display:block}
+.panel{margin-bottom:12px}.muted{color:var(--muted);font-size:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}
+input,select,textarea{width:100%;border:1px solid #dce5e0;border-radius:10px;padding:11px;background:#fff;color:var(--ink);font:inherit;min-height:42px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{border:0;border-radius:10px;padding:11px 13px;background:var(--brand);color:#fff;font:inherit;cursor:pointer}
+button.secondary{background:var(--brand2);color:var(--brand)}button.danger{background:#fae9e9;color:var(--red)}button.small{padding:7px 9px;font-size:12px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.item-main{flex:1;min-width:0}.item-name{font-weight:bold}.item-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.qty{font-weight:bold;white-space:nowrap}.low{color:var(--red)}.good{color:var(--brand)}
+.empty{text-align:center;color:var(--muted);padding:25px 8px}
+.badge{display:inline-block;background:#f1f4f2;border-radius:20px;padding:4px 7px;font-size:10px;color:var(--muted)}
+.entry{background:#f7faf8;border:1px solid var(--line);border-radius:11px;padding:10px;margin:8px 0}
+.entrytop{display:flex;justify-content:space-between;gap:8px}.entry small{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+@media(max-width:390px){.stat{padding:10px}.stat strong{font-size:19px}.tab{padding:9px 10px}}
+</style>
+</head>
+<body>
+<header><h1>FOOD GREEN</h1><p style="font-weight:bold;color:#fff;margin:0 0 5px">مدیریت انبار رستوران</p><p>ثبت موجودی، خرید و مصرف روزانه — آفلاین و روی همین دستگاه</p></header>
+<main>
+<div class="stats">
+ <div class="stat"><small>تعداد اقلام</small><strong id="count">۰</strong></div>
+ <div class="stat"><small>موجودی کم</small><strong id="lowCount">۰</strong></div>
+ <div class="stat"><small>مصرف امروز</small><strong id="todayCount">۰</strong></div>
+</div>
+<nav class="tabs">
+ <button class="tab active" data-tab="stock">موجودی انبار</button>
+ <button class="tab" data-tab="daily">ثبت مصرف روزانه</button>
+ <button class="tab" data-tab="history">سوابق</button>
+ <button class="tab" data-tab="backup">پشتیبان‌گیری</button>
+</nav>
+
+<section id="stock" class="section active">
+ <div class="panel">
+  <h2>افزودن قلم به انبار</h2>
+  <div class="row"><div><label>نام آیتم</label><input id="newName" placeholder="مثلاً گوشت چرخ‌کرده"></div><div style="max-width:115px"><label>واحد</label><select id="newUnit"><option>بسته</option><option>عدد</option><option>کیلوگرم</option><option>گرم</option><option>لیتر</option><option>بطری</option><option>سینی</option></select></div></div>
+  <div class="row"><div><label>موجودی فعلی</label><input id="newQty" type="number" min="0" step="0.01" placeholder="مثلاً ۱۵"></div><div><label>هشدار در موجودی کمتر از</label><input id="newMin" type="number" min="0" step="0.01" value="2"></div></div>
+  <button style="width:100%;margin-top:12px" onclick="addItem()">+ افزودن به انبار</button>
+ </div>
+ <div class="panel">
+  <h2>فهرست موجودی <span class="badge" id="stockBadge">۰ قلم</span></h2>
+  <input id="stockSearch" placeholder="جست‌وجوی آیتم..." oninput="renderStock()">
+  <div id="stockList"></div>
+ </div>
+</section>
+
+<section id="daily" class="section">
+ <div class="panel">
+  <h2>ثبت مصرف / فروش روزانه</h2>
+  <p class="muted">برای هر ماده‌ای که در فروش امروز مصرف شده، مقدار مصرف را وارد کن. موجودی بلافاصله کم می‌شود.</p>
+  <label>تاریخ</label><input type="date" id="useDate">
+  <label>انتخاب آیتم</label><select id="useItem"></select>
+  <div class="row"><div><label>مقدار مصرف</label><input id="useQty" type="number" min="0.01" step="0.01" placeholder="مثلاً ۳"></div><div><label>توضیح (اختیاری)</label><input id="useNote" placeholder="مثلاً فروش شیفت شب"></div></div>
+  <button style="width:100%;margin-top:12px" onclick="recordUse()">ثبت مصرف و کسر از موجودی</button>
+  <p class="muted" style="margin-bottom:0">نکته: فعلاً مصرف مواد را دستی ثبت می‌کنی؛ در نسخه بعدی می‌توانیم برای هر غذای منو دستور مصرف تعریف کنیم تا با ثبت تعداد فروش، مواد اولیه خودکار محاسبه شود.</p>
+ </div>
+ <div class="panel"><h2>مصرف‌های ثبت‌شده امروز</h2><div id="todayList"></div></div>
+</section>
+
+<section id="history" class="section">
+ <div class="panel"><h2>سجل مصرف</h2><label>فیلتر تاریخ</label><input type="date" id="historyDate" onchange="renderHistory()"><div class="actions"><button class="secondary small" onclick="clearHistoryFilter()">نمایش همه تاریخ‌ها</button></div><div id="historyList"></div></div>
+</section>
+
+<section id="backup" class="section">
+ <div class="panel">
+  <h2>پشتیبان‌گیری از اطلاعات</h2>
+  <p class="muted">اطلاعات فقط در حافظه همین مرورگر ذخیره می‌شود. برای جلوگیری از پاک‌شدن اتفاقی، مرتب فایل پشتیبان بگیر.</p>
+  <button style="width:100%" onclick="exportData()">دریافت فایل پشتیبان</button>
+  <hr>
+  <h2>بازیابی اطلاعات</h2>
+  <label>انتخاب فایل پشتیبان قبلی</label><input type="file" id="importFile" accept=".json,application/json">
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="importData()">بازیابی فایل</button>
+  <hr>
+  <button class="danger" style="width:100%" onclick="resetAll()">حذف همه اطلاعات</button>
+ </div>
+</section>
+<footer>نسخه آفلاین ۱.۰ · اطلاعات روی همین دستگاه ذخیره می‌شود</footer>
+</main>
+<script>
+const KEY='restaurant_inventory_local_v1';
+let db={items:[],logs:[]};
+const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.items)&&Array.isArray(x.logs))db=x}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function addItem(){
+ const name=document.getElementById('newName').value.trim(),unit=document.getElementById('newUnit').value,qty=Number(document.getElementById('newQty').value),min=Number(document.getElementById('newMin').value||0);
+ if(!name||document.getElementById('newQty').value===''||qty<0||min<0)return alert('نام و موجودی معتبر وارد کن.');
+ if(db.items.some(x=>x.name.toLowerCase()===name.toLowerCase()))return alert('این آیتم قبلاً ثبت شده است.');
+ db.items.push({id:id(),name,unit,qty,min});document.getElementById('newName').value='';document.getElementById('newQty').value='';save();
+}
+function addStock(i){
+ const raw=prompt('چه مقدار به موجودی '+i.name+' اضافه شود؟');if(raw===null)return;const n=Number(raw);if(!Number.isFinite(n)||n<=0)return alert('مقدار معتبر وارد کن.');
+ i.qty+=n;db.logs.push({id:id(),itemId:i.id,name:i.name,unit:i.unit,qty:n,date:today(),type:'in',note:'افزایش موجودی'});save();
+}
+function editItem(i){
+ const name=prompt('نام آیتم:',i.name);if(name===null)return;const qty=prompt('موجودی فعلی ('+i.unit+'):',i.qty);if(qty===null)return;const min=prompt('حد هشدار:',i.min);if(min===null)return;
+ if(!name.trim()||!Number.isFinite(Number(qty))||Number(qty)<0||!Number.isFinite(Number(min))||Number(min)<0)return alert('اطلاعات معتبر نیست.');
+ i.name=name.trim();i.qty=Number(qty);i.min=Number(min);save();
+}
+function deleteItem(i){if(!confirm('آیتم «'+i.name+'» حذف شود؟ سوابق قبلی باقی می‌مانند.'))return;db.items=db.items.filter(x=>x.id!==i.id);save()}
+function recordUse(){
+ const i=db.items.find(x=>x.id===document.getElementById('useItem').value),q=Number(document.getElementById('useQty').value),date=document.getElementById('useDate').value,note=document.getElementById('useNote').value.trim();
+ if(!i)return alert('اول یک آیتم به انبار اضافه کن.');if(!date||!Number.isFinite(q)||q<=0)return alert('تاریخ و مقدار معتبر وارد کن.');if(q>i.qty)return alert('موجودی کافی نیست. موجودی فعلی: '+i.qty+' '+i.unit);
+ i.qty=Math.round((i.qty-q)*1000)/1000;db.logs.push({id:id(),itemId:i.id,name:i.name,unit:i.unit,qty:q,date,type:'use',note});document.getElementById('useQty').value='';document.getElementById('useNote').value='';save();
+}
+function undoLog(l){
+ if(!confirm('این ثبت حذف و موجودی اصلاح شود؟'))return;
+ const i=db.items.find(x=>x.id===l.itemId);
+ if(i){if(l.type==='use')i.qty+=l.qty;else i.qty=Math.max(0,i.qty-l.qty)}
+ db.logs=db.logs.filter(x=>x.id!==l.id);save();
+}
+function renderStock(){
+ const q=(document.getElementById('stockSearch')?.value||'').trim().toLowerCase(),list=db.items.filter(i=>i.name.toLowerCase().includes(q));
+ document.getElementById('stockBadge').textContent=fa(db.items.length)+' قلم';
+ document.getElementById('stockList').innerHTML=list.length?list.map(i=>`<div class="item"><div class="item-main"><div class="item-name">${esc(i.name)}</div><div class="item-meta">حد هشدار: ${fa(i.min)} ${esc(i.unit)}</div></div><div class="qty ${i.qty<=i.min?'low':'good'}">${fa(i.qty)} <small>${esc(i.unit)}</small></div><div class="actions"><button class="small secondary" onclick="addStock(db.items.find(x=>x.id==='${i.id}'))">+ خرید</button><button class="small secondary" onclick="editItem(db.items.find(x=>x.id==='${i.id}'))">ویرایش</button><button class="small danger" onclick="deleteItem(db.items.find(x=>x.id==='${i.id}'))">×</button></div></div>`).join(''):'<div class="empty">هنوز آیتمی ثبت نشده است.</div>';
+}
+function renderSelect(){
+ const s=document.getElementById('useItem'),old=s.value;s.innerHTML=db.items.map(i=>`<option value="${i.id}">${esc(i.name)} — ${fa(i.qty)} ${esc(i.unit)}</option>`).join('');if(db.items.some(i=>i.id===old))s.value=old;
+}
+function logHtml(l){return `<div class="entry"><div class="entrytop"><b>${esc(l.name)}</b><b class="${l.type==='use'?'low':'good'}">${l.type==='use'?'−':'+'}${fa(l.qty)} ${esc(l.unit)}</b></div><small>${esc(l.date)} · ${l.type==='use'?'مصرف':'افزایش موجودی'} ${l.note?'· '+esc(l.note):''}</small><div class="actions"><button class="small danger" onclick="undoLog(db.logs.find(x=>x.id==='${l.id}'))">برگشت این ثبت</button></div></div>`}
+function renderToday(){const a=db.logs.filter(l=>l.date===today()&&l.type==='use');document.getElementById('todayList').innerHTML=a.length?a.slice().reverse().map(logHtml).join(''):'<div class="empty">برای امروز مصرفی ثبت نشده است.</div>'}
+function renderHistory(){const d=document.getElementById('historyDate').value,a=db.logs.filter(l=>!d||l.date===d).slice().reverse();document.getElementById('historyList').innerHTML=a.length?a.map(logHtml).join(''):'<div class="empty">سابقه‌ای پیدا نشد.</div>'}
+function clearHistoryFilter(){document.getElementById('historyDate').value='';renderHistory()}
+function renderStats(){document.getElementById('count').textContent=fa(db.items.length);document.getElementById('lowCount').textContent=fa(db.items.filter(i=>i.qty<=i.min).length);document.getElementById('todayCount').textContent=fa(db.logs.filter(l=>l.date===today()&&l.type==='use').reduce((s,l)=>s+l.qty,0))}
+function render(){renderStats();renderStock();renderSelect();renderToday();renderHistory()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='restaurant-inventory-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
+function importData(){const f=document.getElementById('importFile').files[0];if(!f)return alert('ابتدا فایل پشتیبان را انتخاب کن.');const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.items)||!Array.isArray(x.logs))throw 0;if(!confirm('اطلاعات فعلی با اطلاعات فایل جایگزین شود؟'))return;db=x;save();alert('بازیابی انجام شد.')}catch(e){alert('فایل پشتیبان معتبر نیست.')}};r.readAsText(f)}
+function resetAll(){if(!confirm('همه موجودی‌ها و سوابق برای همیشه از این مرورگر حذف شوند؟ قبلش پشتیبان بگیر.'))return;db={items:[],logs:[]};save()}
+document.getElementById('useDate').value=today();load();render();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body></html>

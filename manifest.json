@@ -1,0 +1,18 @@
+{
+  "name": "Food Green",
+  "short_name": "Food Green",
+  "description": "مدیریت موجودی و مصرف روزانه رستوران",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#123f3b",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
